@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const aboutSource = readFileSync("components/about-section.tsx", "utf8");
@@ -7,17 +7,29 @@ const pageSource = readFileSync("app/page.tsx", "utf8");
 const siteSource = readFileSync("config/site.ts", "utf8");
 const stylesSource = readFileSync("styles/gallery.css", "utf8");
 
-test("homepage profile hero follows the main branch content order", () => {
-  assert.match(aboutSource, /Hi,?\s+I(?:&apos;|')m/);
-  assert.match(aboutSource, /<h1[^>]*>.*siteConfig\.name/s);
-  assert.match(aboutSource, /siteConfig\.role/);
-  assert.match(aboutSource, /siteConfig\.heroSummary/);
-  assert.match(aboutSource, /siteConfig\.links\.resume/);
-  assert.ok(
-    aboutSource.indexOf("g-about-bio-copy") < aboutSource.indexOf("g-about-photo"),
-    "profile copy should appear before the avatar on desktop",
-  );
-  assert.match(siteSource, /heroSummary:/);
+test("the profile leads with the name, engineering role, employer and location", () => {
+  assert.match(aboutSource, /<h1[^>]*>\{siteConfig\.name\}<\/h1>/);
+  assert.match(siteSource, /role: "Computer Vision & MLOps Engineer"/);
+  assert.match(aboutSource, /siteConfig\.role[\s\S]*siteConfig\.affiliation[\s\S]*siteConfig\.location/);
+  assert.doesNotMatch(aboutSource, /g-about-greeting|heroSummary|👋/);
+  assert.match(aboutSource, /siteConfig\.links\.github[\s\S]*siteConfig\.links\.email[\s\S]*onClick=\{onDevicesClick\}/);
+  assert.ok(aboutSource.indexOf("g-about-bio-copy") < aboutSource.indexOf("g-about-photo"));
+});
+
+test("the CV link requires a configured public URL", () => {
+  assert.match(aboutSource, /siteConfig\.links\.resume\s*&&\s*\(\s*<a\b[^>]*href=\{siteConfig\.links\.resume\}/);
+  assert.doesNotMatch(siteSource, /\/assets\/resume\/resume\.pdf/);
+});
+
+test("private resumes and the old placeholder stay out of public assets", () => {
+  for (const path of [
+    "public/resume.pdf",
+    "public/resume-kami.pdf",
+    "public/resume-kami.html",
+    "public/assets/resume/resume.pdf",
+  ]) {
+    assert.equal(existsSync(path), false, `${path} would be publicly accessible`);
+  }
 });
 
 test("profile avatar has no card easter egg interaction", () => {
@@ -25,12 +37,7 @@ test("profile avatar has no card easter egg interaction", () => {
   assert.doesNotMatch(pageSource, /BadgeCanvas|cardOpen|open-card/);
 });
 
-test("profile greeting emoji has a restrained motion and reduced-motion fallback", () => {
-  assert.match(aboutSource, /className="g-about-name-emoji"/);
-  assert.match(stylesSource, /\.g-about-name-emoji[\s\S]*animation:\s*g-name-wave/);
-  assert.match(stylesSource, /@keyframes g-name-wave/);
-  assert.match(
-    stylesSource,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.g-about-name-emoji[\s\S]*animation:\s*none/,
-  );
+test("the avatar greeting is decorative, without looping motion", () => {
+  assert.match(aboutSource, /g-about-photo[\s\S]*<svg[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(stylesSource, /g-name-wave|g-about-name-emoji/);
 });

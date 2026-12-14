@@ -7,8 +7,10 @@ import SourceMotion from "./source-motion";
 
 export default function GalleryShell({
   children,
+  nativeCursor = false,
 }: {
   children: React.ReactNode;
+  nativeCursor?: boolean;
 }) {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -25,7 +27,7 @@ export default function GalleryShell({
 
   return (
     <div className="gallery-root">
-      <MagicCursor />
+      {!nativeCursor && <MagicCursor />}
       <div id="main" className="g-main">
         {children}
       </div>

@@ -3,7 +3,7 @@ import GalleryShell from "@/components/gallery-shell";
 
 export default function Page() {
   return (
-    <GalleryShell>
+    <GalleryShell nativeCursor>
       <main className="g-combined-page">
         <HomeExperience />
       </main>

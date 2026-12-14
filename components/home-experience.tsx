@@ -11,11 +11,14 @@ import DeviceGrid from "./device-grid";
 type HomeView = "profile" | "devices";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const DEVICE_HINT_KEY = "devices.hintSeen";
 
 export default function HomeExperience() {
   const [view, setView] = useState<HomeView>("profile");
   const [isExiting, setIsExiting] = useState(false);
   const [isDeviceReady, setIsDeviceReady] = useState(false);
+  const [showDeviceHint, setShowDeviceHint] = useState(false);
+  const hintSeenRef = useRef(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const gestureRef = useRef({ startedOnDevice: false });
   const devicesButtonRef = useRef<HTMLButtonElement>(null);
@@ -48,6 +51,7 @@ export default function HomeExperience() {
     restoreProfileFocusRef.current = true;
     setIsExiting(true);
     setIsDeviceReady(false);
+    setShowDeviceHint(false);
 
     if (prefersReducedMotion) {
       setView("profile");
@@ -82,6 +86,21 @@ export default function HomeExperience() {
     const timer = window.setTimeout(() => setIsDeviceReady(true), transitionDuration);
     return () => window.clearTimeout(timer);
   }, [isExiting, prefersReducedMotion, transitionDuration, view]);
+
+  useEffect(() => {
+    if (!isDeviceReady || hintSeenRef.current) return;
+    hintSeenRef.current = true;
+    try {
+      if (sessionStorage.getItem(DEVICE_HINT_KEY)) return;
+      sessionStorage.setItem(DEVICE_HINT_KEY, "1");
+    } catch {
+      // The in-memory flag still works when browser storage is disabled.
+    }
+
+    setShowDeviceHint(true);
+    const timer = window.setTimeout(() => setShowDeviceHint(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [isDeviceReady]);
 
   useEffect(() => {
     if (view === "devices" && !isExiting && focusDeviceViewRef.current) {
@@ -158,11 +177,26 @@ export default function HomeExperience() {
         id="device-view"
         inert={deviceLayerHidden}
       >
-        <h2 ref={deviceHeadingRef} className="g-sr-only" id="device-view-heading" tabIndex={-1}>
+        <h2
+          ref={deviceHeadingRef}
+          aria-describedby="device-instructions"
+          className="g-sr-only"
+          id="device-view-heading"
+          tabIndex={-1}
+        >
           Devices
         </h2>
+        <p id="device-instructions" className="g-sr-only">
+          Drag a model to rotate it. Press Escape or click the background to return.
+        </p>
         <DeviceGrid isEnabled={view === "devices"} isInteractive={deviceInteractive} />
       </section>
+      {showDeviceHint && (
+        <p className="g-device-hint" aria-hidden="true">
+          <span>Drag to rotate · Click the background to return</span>
+          <span>Swipe sideways to rotate · Tap outside to return</span>
+        </p>
+      )}
     </div>
   );
 }

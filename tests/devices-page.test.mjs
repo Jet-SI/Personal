@@ -62,9 +62,21 @@ test("mobile device swipes scroll vertically while preserving model rotation", (
   );
 });
 
-test("device view stays visually clean without archive chrome", () => {
-  assert.doesNotMatch(experienceSource, /g-device-toolbar|Back to profile|Everyday essentials|g-device-hint/);
-  assert.doesNotMatch(stylesSource, /g-device-toolbar|g-device-hint/);
+test("devices use fixed labels and the native pointer without changing project pages", () => {
+  const grid = readFileSync("components/device-grid.tsx", "utf8");
+  assert.match(grid, /device-tile-label[^>]*>\{device\.name\}/);
+  assert.doesNotMatch(grid, /g-big-title-caption|title-big/);
+  assert.match(homeSource, /<GalleryShell nativeCursor>/);
+  assert.match(galleryShellSource, /!nativeCursor && <MagicCursor/);
+  assert.match(stylesSource, /\.device-model-hit-area:active\s*\{[^}]*cursor:\s*grabbing/);
+});
+
+test("device instructions are temporary and retain blank-click navigation", () => {
+  assert.doesNotMatch(experienceSource, /g-device-toolbar|Back to profile|Everyday essentials/);
+  assert.match(experienceSource, /sessionStorage\.getItem/);
+  assert.match(experienceSource, /sessionStorage\.setItem/);
+  assert.match(experienceSource, /setTimeout\(\(\) => setShowDeviceHint\(false\)/);
+  assert.match(stylesSource, /\.g-device-hint\s*\{[^}]*pointer-events:\s*none/);
 });
 
 test("phone model meets the shared contact shadow plane", () => {

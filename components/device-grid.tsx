@@ -70,11 +70,9 @@ const DeviceTile = memo(function DeviceTile({
         ref={register}
         aria-label={device.accessibleLabel}
         className="g-item-wrap item-wrap device-tile"
-        data-category-label="Device"
         data-device-visible={isVisible ? "true" : "false"}
         data-device-interactive={isInteractive ? "true" : "false"}
         data-render-mode={renderMode}
-        data-title={device.name}
         role="img"
         tabIndex={isInteractive ? 0 : -1}
         onBlur={handleBlur}
@@ -152,7 +150,7 @@ export default function DeviceGrid({ isInteractive = false, isEnabled = true }: 
 
   return (
     <div className="g-grid-wrap device-grid-wrap">
-      <div className="g-grid title-big device-grid" id="portfolio">
+      <div className="g-grid device-grid">
         {devices.map((device, index) => (
           <DeviceTile
             key={device.id}
@@ -168,17 +166,6 @@ export default function DeviceGrid({ isInteractive = false, isEnabled = true }: 
             onRenderModeChange={updateRenderMode}
           />
         ))}
-      </div>
-
-      <div aria-hidden="true" className="g-big-title-caption">
-        <div className="g-caption-outer">
-          <div className="g-caption-inner">
-            <div className="g-hover-caption">
-              <h2 className="g-caption-title" />
-              <p className="g-caption-cat" />
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

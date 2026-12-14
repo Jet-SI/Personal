@@ -60,5 +60,5 @@ test("homepage profile fades in progressively during device exit", () => {
 });
 
 test("homepage profile keeps the avatar close to the bio copy", () => {
-  assert.match(stylesSource, /\.g-about-row\.g-about-bio\s*\{[\s\S]*gap:\s*clamp\(32px, 4vw, 64px\);/);
+  assert.match(stylesSource, /\.g-about-content\s*\{[^}]*884px/);
 });
