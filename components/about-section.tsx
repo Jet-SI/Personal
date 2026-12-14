@@ -1,23 +1,73 @@
 "use client";
 
 import Image from "next/image";
-import type { RefObject } from "react";
-
+import { useEffect, useState } from "react";
+import type { ExploreView } from "@/config/home";
 import { siteConfig } from "@/config/site";
 
-interface AboutSectionProps {
-  devicesButtonRef: RefObject<HTMLButtonElement | null>;
-  isDevicesActive: boolean;
-  isHidden: boolean;
-  onDevicesClick: () => void;
+const sections = [
+  { id: "projects", title: "Projects" },
+  { id: "devices", title: "Devices" },
+  { id: "moments", title: "Moments" },
+] as const;
+
+const zhengzhouTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Shanghai",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function LocalTime({ location }: { location: string }) {
+  const [time, setTime] = useState("");
+  const show = () => setTime(zhengzhouTime.format(new Date()));
+
+  useEffect(() => {
+    if (!time) return;
+    const timer = window.setTimeout(() => {
+      setTime(zhengzhouTime.format(new Date()));
+    }, 60_000 - (Date.now() % 60_000));
+    return () => window.clearTimeout(timer);
+  }, [time]);
+
+  return (
+    <button
+      className="profile-location"
+      type="button"
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") show(); }}
+      onClick={show}
+      onFocus={show}
+      onPointerLeave={(event) => { if (event.pointerType === "mouse") setTime(""); }}
+      onBlur={() => setTime("")}
+      onKeyDown={(event) => { if (event.key === "Escape") setTime(""); }}
+      aria-label={location + ", show local time"}
+    >
+      {location}
+      <time aria-live="polite">{time && time + " CST"}</time>
+    </button>
+  );
 }
 
-export default function AboutSection({
-  devicesButtonRef,
-  isDevicesActive,
-  isHidden,
-  onDevicesClick,
-}: AboutSectionProps) {
+export function ExploreNav({ onExplore }: {
+  onExplore: (view: ExploreView, trigger: HTMLButtonElement) => void;
+}) {
+  return (
+    <nav aria-label="Explore" className="explore-links">
+      {sections.map(({ id, title }) => (
+        <button
+          key={id}
+          type="button"
+          data-section={id}
+          aria-controls={id === "devices" ? "device-view" : undefined}
+          onClick={(event) => onExplore(id, event.currentTarget)}
+        >
+          {title}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export default function AboutSection({ isHidden }: { isHidden: boolean }) {
   return (
     <section
       aria-hidden={isHidden}
@@ -32,7 +82,7 @@ export default function AboutSection({
             <h1 id="profile-name">{siteConfig.name}</h1>
             <p className="g-about-role">{siteConfig.role}</p>
             <p className="g-about-summary">
-              {siteConfig.affiliation}<span>·</span>{siteConfig.location}
+              {siteConfig.affiliation}<span>·</span><LocalTime location={siteConfig.location} />
             </p>
             <nav aria-label="Profile links" className="g-about-links">
               {siteConfig.links.resume && (
@@ -63,19 +113,6 @@ export default function AboutSection({
                 </svg>
                 Email
               </a>
-              <button
-                ref={devicesButtonRef}
-                aria-pressed={isDevicesActive}
-                aria-controls="device-view"
-                className="g-about-button"
-                type="button"
-                onClick={onDevicesClick}
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M12 2 21 7v10l-9 5-9-5V7zM3.5 7.3 12 12l8.5-4.7M12 12v10" />
-                </svg>
-                Devices
-              </button>
             </nav>
           </div>
           <div className="g-about-photo has-animation" data-delay="100">

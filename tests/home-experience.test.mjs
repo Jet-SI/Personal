@@ -13,7 +13,9 @@ const experienceSource = existsSync("components/home-experience.tsx")
 test("homepage owns the profile and device views without a device route", () => {
   assert.match(pageSource, /HomeExperience/);
   assert.doesNotMatch(pageSource, /DeviceGrid|href=["']\/devices/);
-  assert.match(aboutSource, /<button[\s\S]*Devices[\s\S]*<\/button>/);
+  assert.match(aboutSource, /<nav aria-label="Explore"[\s\S]*sections\.map[\s\S]*<button[\s\S]*onExplore\(id, event.currentTarget\)/);
+  assert.match(aboutSource, /title: "Projects"[\s\S]*title: "Devices"[\s\S]*title: "Moments"/);
+  assert.match(experienceSource, /triggerRef\.current\?\.focus\(\)/);
   assert.doesNotMatch(aboutSource, /href=["']\/devices/);
 });
 

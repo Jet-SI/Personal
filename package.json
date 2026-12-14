@@ -18,6 +18,7 @@
     "photoswipe": "^5.4.4",
     "react": "19.0.0",
     "react-dom": "19.0.0",
+    "suncalc": "1.9.0",
     "tailwind-merge": "^2.5.5",
     "three": "^0.185.1"
   },
@@ -26,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/suncalc": "^1.9.2",
     "eslint": "^8",
     "eslint-config-next": "15.1.11",
     "postcss": "8.5.6",

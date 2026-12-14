@@ -1554,6 +1554,7 @@
   padding-bottom: 0;
 }
 
+.g-view-profile .home-tools,
 .g-about-content {
   width: min(calc(100% - 120px), 884px);
   padding-top: 0;
@@ -1695,6 +1696,7 @@
 }
 
 @media (max-width: 900px) {
+  .g-view-profile .home-tools,
   .g-about-content {
     width: calc(100% - 96px);
   }
@@ -1705,6 +1707,7 @@
     padding-bottom: 7svh;
   }
 
+  .g-view-profile .home-tools,
   .g-about-content {
     width: min(calc(100% - clamp(44px, 14vw, 72px)), 460px);
   }

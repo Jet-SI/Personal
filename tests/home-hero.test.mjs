@@ -12,7 +12,9 @@ test("the profile leads with the name, engineering role, employer and location",
   assert.match(siteSource, /role: "Computer Vision & MLOps Engineer"/);
   assert.match(aboutSource, /siteConfig\.role[\s\S]*siteConfig\.affiliation[\s\S]*siteConfig\.location/);
   assert.doesNotMatch(aboutSource, /g-about-greeting|heroSummary|👋/);
-  assert.match(aboutSource, /siteConfig\.links\.github[\s\S]*siteConfig\.links\.email[\s\S]*onClick=\{onDevicesClick\}/);
+  const contact = aboutSource.match(/<nav aria-label="Profile links"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  assert.match(contact, /siteConfig\.links\.github[\s\S]*siteConfig\.links\.email/);
+  assert.doesNotMatch(contact, /onExplore|Devices|Projects|Moments/);
   assert.ok(aboutSource.indexOf("g-about-bio-copy") < aboutSource.indexOf("g-about-photo"));
 });
 
@@ -33,7 +35,10 @@ test("private resumes and the old placeholder stay out of public assets", () => 
 });
 
 test("profile avatar has no card easter egg interaction", () => {
-  assert.doesNotMatch(aboutSource, /g-about-photo[\s\S]*onClick|open-card|BadgeCanvas|cardOpen/);
+  const avatar = aboutSource.match(/<div className="g-about-photo[\s\S]*?<\/div>/)?.[0];
+  assert.ok(avatar);
+  assert.doesNotMatch(avatar, /onClick/);
+  assert.doesNotMatch(aboutSource, /open-card|BadgeCanvas|cardOpen/);
   assert.doesNotMatch(pageSource, /BadgeCanvas|cardOpen|open-card/);
 });
 

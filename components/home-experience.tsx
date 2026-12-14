@@ -2,13 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { ExploreView } from "@/config/home";
 import { devices } from "@/config/devices";
 import { getDeviceTransitionDuration } from "@/lib/device-transition.mjs";
 
-import AboutSection from "./about-section";
+import AboutSection, { ExploreNav } from "./about-section";
 import DeviceGrid from "./device-grid";
+import HomeCollection from "./home-collection";
+import HomeFrame from "./home-frame";
 
-type HomeView = "profile" | "devices";
+import { useWeather } from "./weather/use-weather";
+import { WeatherBackground } from "./weather/background";
+import { WeatherPreview } from "./weather/controls";
+
+type HomeView = "profile" | ExploreView;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DEVICE_HINT_KEY = "devices.hintSeen";
@@ -21,8 +28,10 @@ export default function HomeExperience() {
   const [showDeviceHint, setShowDeviceHint] = useState(false);
   const hintSeenRef = useRef(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const weather = useWeather(view === "profile", prefersReducedMotion);
+  const dark = weather.sky ? weather.sky.alt < -4 : false;
   const gestureRef = useRef({ startedOnDevice: false });
-  const devicesButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const deviceHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusDeviceViewRef = useRef(false);
   const restoreProfileFocusRef = useRef(false);
@@ -36,18 +45,19 @@ export default function HomeExperience() {
     exitTimerRef.current = null;
   }, []);
 
-  const enterDevices = useCallback(() => {
+  const enterView = useCallback((next: ExploreView, trigger: HTMLButtonElement) => {
+    triggerRef.current = trigger;
     clearExitTimer();
-    focusDeviceViewRef.current = true;
+    focusDeviceViewRef.current = next === "devices";
     restoreProfileFocusRef.current = false;
     setIsExiting(false);
     setIsDeviceReady(false);
     setHasReadyModel(false);
-    setView("devices");
+    setView(next);
   }, [clearExitTimer]);
 
-  const exitDevices = useCallback(() => {
-    if (view !== "devices" || isExiting) return;
+  const closeView = useCallback(() => {
+    if (view === "profile" || isExiting) return;
 
     clearExitTimer();
     restoreProfileFocusRef.current = true;
@@ -65,7 +75,7 @@ export default function HomeExperience() {
       exitTimerRef.current = null;
       setView("profile");
       setIsExiting(false);
-    }, transitionDuration);
+    }, view === "devices" ? transitionDuration : 320);
   }, [clearExitTimer, isExiting, prefersReducedMotion, transitionDuration, view]);
 
   useEffect(() => {
@@ -112,20 +122,20 @@ export default function HomeExperience() {
 
     if (view === "profile" && !isExiting && restoreProfileFocusRef.current) {
       restoreProfileFocusRef.current = false;
-      devicesButtonRef.current?.focus();
+      triggerRef.current?.focus();
     }
   }, [isExiting, view]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || view !== "devices") return;
+      if (event.key !== "Escape" || view === "profile") return;
       event.preventDefault();
-      exitDevices();
+      closeView();
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [exitDevices, view]);
+  }, [closeView, view]);
 
   useEffect(() => () => clearExitTimer(), [clearExitTimer]);
 
@@ -141,6 +151,7 @@ export default function HomeExperience() {
   const handleBlankClick = (event: React.MouseEvent<HTMLElement>) => {
     if (view !== "devices" || isExiting) return;
 
+    if (event.target instanceof Element && event.target.closest("button, a")) return;
     const clickedInsideDevice =
       event.target instanceof Element && Boolean(event.target.closest(".device-model-hit-area"));
     if (clickedInsideDevice || gestureRef.current.startedOnDevice) {
@@ -148,7 +159,7 @@ export default function HomeExperience() {
       return;
     }
 
-    exitDevices();
+    closeView();
   };
 
   const profileHidden = view !== "profile" || isExiting;
@@ -160,17 +171,29 @@ export default function HomeExperience() {
       className={`g-home-experience g-view-${view}${isExiting ? " is-exiting" : ""}${isDeviceReady ? " is-device-ready" : ""}`}
       data-device-ready={deviceInteractive ? "true" : "false"}
       data-view={view}
+      data-theme={dark ? "dark" : "light"}
       style={{ "--device-transition-duration": `${transitionDuration}ms` } as React.CSSProperties}
       onClick={handleBlankClick}
       onPointerCancelCapture={handlePointerCancelCapture}
       onPointerDownCapture={handlePointerDownCapture}
     >
-      <AboutSection
-        devicesButtonRef={devicesButtonRef}
-        isDevicesActive={view !== "profile"}
-        isHidden={profileHidden}
-        onDevicesClick={enterDevices}
-      />
+      {view === "profile" && weather.sky && (
+        <WeatherBackground sky={weather.sky} animate={weather.animate} />
+      )}
+      {view === "profile" && <WeatherPreview weather={weather} />}
+      <AboutSection isHidden={profileHidden} />
+      <HomeFrame
+        home={view === "profile"}
+        dark={dark}
+        onClose={closeView}
+        weather={weather}
+        onToggleTheme={() => weather.changeTheme(dark ? "light" : "dark")}
+      >
+        <ExploreNav onExplore={enterView} />
+      </HomeFrame>
+      {(view === "projects" || view === "moments") && (
+        <HomeCollection view={view} exiting={isExiting} onClose={closeView} />
+      )}
 
       <section
         aria-hidden={deviceLayerHidden}

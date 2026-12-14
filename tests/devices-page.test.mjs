@@ -14,7 +14,8 @@ test("homepage owns the device view without a dedicated devices route", () => {
   assert.match(homeSource, /HomeExperience/);
   assert.match(experienceSource, /AboutSection/);
   assert.match(experienceSource, /DeviceGrid/);
-  assert.match(aboutSource, /onDevicesClick/);
+  assert.match(aboutSource, /id: "devices", title: "Devices"/);
+  assert.match(aboutSource, /onExplore\(id, event\.currentTarget\)/);
   assert.doesNotMatch(aboutSource, /href="\/devices"|from "next\/link"/);
   assert.equal(existsSync("app/devices/page.tsx"), false);
 });
@@ -29,7 +30,7 @@ test("homepage exits from blank space while protecting device gestures", () => {
   assert.match(experienceSource, /onPointerDownCapture=\{handlePointerDownCapture\}/);
   assert.match(experienceSource, /onPointerCancelCapture=\{handlePointerCancelCapture\}/);
   assert.match(experienceSource, /closest\("\.device-model-hit-area"\)/);
-  assert.match(experienceSource, /exitDevices\(\)/);
+  assert.match(experienceSource, /closeView\(\)/);
   assert.doesNotMatch(experienceSource, /router\.push|g-devices-back|Back home/);
   assert.doesNotMatch(stylesSource, /\.g-devices-back|\.g-devices-page/);
 });
