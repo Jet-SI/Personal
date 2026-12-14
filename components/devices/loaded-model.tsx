@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import { Clone, useGLTF } from "@react-three/drei";
 import { KTX2Loader } from "three-stdlib";
+import { basisPath } from "@/config/device-assets.mjs";
 
 let sharedKtx2Loader: KTX2Loader | null = null;
 
@@ -24,7 +25,7 @@ export default function LoadedModel({
   const ktx2Loader = useMemo(() => {
     if (!sharedKtx2Loader) {
       sharedKtx2Loader = new KTX2Loader();
-      sharedKtx2Loader.setTranscoderPath("/basis/");
+      sharedKtx2Loader.setTranscoderPath(basisPath);
       sharedKtx2Loader.detectSupport(gl);
     }
     return sharedKtx2Loader;

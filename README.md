@@ -57,7 +57,22 @@ npm test
 
 ## Asset notes
 
-Optimized device models live in `public/assets/devices/optimized/` and are committed to the repository. Original downloaded GLB files should remain local and are ignored by Git.
+Commit the optimized GLBs and matching transparent WebP previews in
+`public/assets/devices/optimized/`. The original downloads stay local and are
+ignored by Git. Render previews from the same camera and lights as the first
+stationary 3D frame. The device grid keeps that preview if WebGL is unavailable
+or a model fails to load.
+
+The models were packed from the originals with gltfpack 1.2 using
+`-cc -ce ext -tc -tq 8 -tj 5 -tl 768 -se 0.0015`. The MacBook and mouse use
+`-si 0.40`. The phone and keyboard also use `-tl color 1024` with `-si 0.78`
+and `-si 0.80` respectively.
+
+These resources are cached for a year. When changing a file, use the first
+12 hexadecimal characters of its SHA-256 hash before the file extension and
+update `config/device-assets.mjs`. The Basis directory uses the hash of
+`basis_transcoder.js` followed by `basis_transcoder.wasm` concatenated in that
+order. Run `npm test` to verify fingerprints, response rules and size budgets.
 
 ## Preview alongside development
 

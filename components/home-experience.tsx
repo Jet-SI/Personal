@@ -17,6 +17,7 @@ export default function HomeExperience() {
   const [view, setView] = useState<HomeView>("profile");
   const [isExiting, setIsExiting] = useState(false);
   const [isDeviceReady, setIsDeviceReady] = useState(false);
+  const [hasReadyModel, setHasReadyModel] = useState(false);
   const [showDeviceHint, setShowDeviceHint] = useState(false);
   const hintSeenRef = useRef(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -41,6 +42,7 @@ export default function HomeExperience() {
     restoreProfileFocusRef.current = false;
     setIsExiting(false);
     setIsDeviceReady(false);
+    setHasReadyModel(false);
     setView("devices");
   }, [clearExitTimer]);
 
@@ -88,7 +90,7 @@ export default function HomeExperience() {
   }, [isExiting, prefersReducedMotion, transitionDuration, view]);
 
   useEffect(() => {
-    if (!isDeviceReady || hintSeenRef.current) return;
+    if (!isDeviceReady || !hasReadyModel || hintSeenRef.current) return;
     hintSeenRef.current = true;
     try {
       if (sessionStorage.getItem(DEVICE_HINT_KEY)) return;
@@ -100,7 +102,7 @@ export default function HomeExperience() {
     setShowDeviceHint(true);
     const timer = window.setTimeout(() => setShowDeviceHint(false), 4500);
     return () => window.clearTimeout(timer);
-  }, [isDeviceReady]);
+  }, [hasReadyModel, isDeviceReady]);
 
   useEffect(() => {
     if (view === "devices" && !isExiting && focusDeviceViewRef.current) {
@@ -189,7 +191,12 @@ export default function HomeExperience() {
         <p id="device-instructions" className="g-sr-only">
           Drag a model to rotate it. Press Escape or click the background to return.
         </p>
-        <DeviceGrid isEnabled={view === "devices"} isInteractive={deviceInteractive} />
+        <DeviceGrid
+          isEnabled={view === "devices"}
+          isExiting={isExiting}
+          isInteractive={deviceInteractive}
+          onModelReady={setHasReadyModel}
+        />
       </section>
       {showDeviceHint && (
         <p className="g-device-hint" aria-hidden="true">

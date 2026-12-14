@@ -41,7 +41,9 @@ test("device gestures retain their origin marker through an outside release", ()
 });
 
 test("only the model hit area owns device rotation gestures", () => {
-  assert.match(canvasSource, /device-model-hit-area/);
+  const grid = readFileSync("components/device-grid.tsx", "utf8");
+  assert.match(grid, /device-model-hit-area/);
+  assert.match(grid, /interactionElement=\{interactionElement\}/);
   assert.match(canvasSource, /domElement=\{interactionElement\}/);
   assert.match(stylesSource, /\.device-model-hit-area[\s\S]*pointer-events:\s*auto;/);
 });

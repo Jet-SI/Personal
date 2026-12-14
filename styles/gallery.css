@@ -162,44 +162,35 @@
   contain: none;
 }
 
-.device-model-stage[data-render-mode="lazy"] {
-  pointer-events: none;
-}
-
-.device-stage-message {
+.device-model-stage .device-poster,
+.device-live {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--gallery-muted);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 160ms ease;
 }
 
-.device-stage-spinner {
-  width: 12px;
-  height: 12px;
-  border: 1px solid rgb(0 0 0 / 0.2);
-  border-top-color: var(--gallery-fg);
-  border-radius: 50%;
-  animation: device-spin 0.8s linear infinite;
+.device-model-stage .device-poster {
+  object-fit: fill;
 }
 
-.device-loading-label {
-  color: var(--gallery-muted);
-  font-family: var(--font-poppins), sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.device-live,
+.device-model-stage[data-model-ready="true"] .device-poster {
+  opacity: 0;
 }
 
-@keyframes device-spin {
-  to {
-    transform: rotate(360deg);
+.device-model-stage[data-model-ready="true"] .device-live {
+  opacity: 1;
+}
+
+.device-model-stage[data-model-ready="false"] .device-model-hit-area {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-model-stage .device-poster,
+  .device-live {
+    transition: none;
   }
 }
 
@@ -257,43 +248,6 @@
   /* Only the model hit area can claim a horizontal drag. */
   .device-model-hit-area {
     touch-action: pan-y !important;
-  }
-}
-
-.device-fallback {
-  position: absolute;
-  inset: 8%;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 50% 35%, rgb(55 55 55 / 0.6), transparent 36%),
-    linear-gradient(145deg, #242424, #090909);
-}
-
-.device-fallback-shape {
-  width: 58%;
-  aspect-ratio: 1.4;
-  display: block;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 12%;
-  transform: perspective(400px) rotateX(58deg) rotateZ(-8deg);
-  box-shadow: 0 30px 45px rgb(0 0 0 / 0.35);
-}
-
-.device-fallback-name {
-  position: absolute;
-  bottom: 18px;
-  color: rgb(255 255 255 / 0.72);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .device-stage-spinner {
-    animation: none;
   }
 }
 
@@ -1929,7 +1883,9 @@
   row-gap: 15px;
 }
 
-.g-device-view .device-item {
+.g-device-view .device-entry {
+  position: absolute;
+  inset: 0;
   opacity: 0;
   transform: translate3d(var(--device-entry-x), var(--device-entry-y), 0) scale(0.76);
   transition:
@@ -1938,12 +1894,12 @@
   will-change: opacity, transform;
 }
 
-.g-home-experience.g-view-devices .device-item {
+.g-home-experience.g-view-devices .device-entry {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-.g-home-experience.g-view-devices.is-exiting .device-item {
+.g-home-experience.g-view-devices.is-exiting .device-entry {
   opacity: 0;
   transform: translate3d(var(--device-entry-x), var(--device-entry-y), 0) scale(0.76);
 }
@@ -1970,16 +1926,16 @@
 @media (prefers-reduced-motion: reduce) {
   .g-home-experience .g-about-long-page,
   .g-home-experience .g-device-view,
-  .g-home-experience .device-item {
+  .g-home-experience .device-entry {
     transition-duration: 1ms;
     transition-delay: 0ms;
   }
 
   .g-home-experience .g-about-long-page,
   .g-home-experience.g-view-devices .g-about-long-page,
-  .g-home-experience .device-item,
-  .g-home-experience.g-view-devices .device-item,
-  .g-home-experience.g-view-devices.is-exiting .device-item {
+  .g-home-experience .device-entry,
+  .g-home-experience.g-view-devices .device-entry,
+  .g-home-experience.g-view-devices.is-exiting .device-entry {
     transform: none;
   }
 

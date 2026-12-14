@@ -1,18 +1,52 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Component, lazy, memo, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import Image from "next/image";
 
-import dynamic from "next/dynamic";
+import { basisPath, deviceAssets } from "@/config/device-assets.mjs";
 import { devices, type DeviceItem } from "@/config/devices";
 import { getDeviceAnimationMetadata } from "@/lib/device-transition.mjs";
 import { getDeviceIdFromObserverTarget } from "@/lib/device-visibility.mjs";
 
-type RenderMode = "always" | "demand" | "fallback";
+const DeviceRenderer = lazy(() => import("./device-renderer"));
+const FIRST_MODEL_TIMEOUT = 3200;
 
-const DeviceRenderer = dynamic(() => import("./device-renderer"), {
-  ssr: false,
-  loading: () => <div className="device-stage-message" role="status">Loading device…</div>,
-});
+type LoadPhase = "idle" | "first" | "all" | "fallback";
+type RenderMode = "loading" | "always" | "demand" | "fallback";
+
+function supportsWebGL() {
+  if (
+    process.env.NODE_ENV !== "production" &&
+    new URLSearchParams(window.location.search).get("device-webgl") === "off"
+  ) {
+    return false;
+  }
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
+// Keep the poster and the other tiles mounted if the renderer chunk or a model fails.
+class SceneErrorBoundary extends Component<{ children: React.ReactNode; onError: () => void }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 interface DeviceTileProps {
   device: DeviceItem;
@@ -20,11 +54,11 @@ interface DeviceTileProps {
   isInteractive: boolean;
   isVisible: boolean;
   index: number;
-  renderMode: RenderMode;
+  phase: LoadPhase;
   totalCount: number;
   registerTile: (id: string, node: HTMLDivElement | null) => void;
   onActiveChange: (id: string | null) => void;
-  onRenderModeChange: (id: string, mode: RenderMode) => void;
+  onModelSettled: (ready: boolean) => void;
 }
 
 const DeviceTile = memo(function DeviceTile({
@@ -33,20 +67,37 @@ const DeviceTile = memo(function DeviceTile({
   isInteractive,
   isVisible,
   index,
-  renderMode,
+  phase,
   totalCount,
   registerTile,
   onActiveChange,
-  onRenderModeChange,
+  onModelSettled,
 }: DeviceTileProps) {
+  const [interactionElement, setInteractionElement] = useState<HTMLDivElement | null>(null);
+  const [mode, setMode] = useState<RenderMode>("loading");
+  const [requested, setRequested] = useState(false);
   const register = useCallback(
     (node: HTMLDivElement | null) => registerTile(device.id, node),
     [device.id, registerTile],
   );
+  const pending = mode === "loading";
   const handleRenderModeChange = useCallback(
-    (mode: RenderMode) => onRenderModeChange(device.id, mode),
-    [device.id, onRenderModeChange],
+    (next: Exclude<RenderMode, "loading">) => {
+      setMode(next);
+      if (pending) onModelSettled(next !== "fallback");
+    },
+    [onModelSettled, pending],
   );
+  useEffect(() => {
+    if (!isVisible) {
+      setMode("loading");
+      setRequested(false);
+    }
+  }, [isVisible]);
+
+  const renderMode = phase === "fallback" ? "fallback" : mode;
+  const ready = renderMode === "always" || renderMode === "demand";
+  const loadModel = phase === "all" || (phase === "first" && (index === 0 || requested));
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
       onActiveChange(null);
@@ -62,55 +113,87 @@ const DeviceTile = memo(function DeviceTile({
   return (
     <div
       className={`g-item item device-item${device.tileVariant === "half" ? " is-wide" : ""}${isActive ? " is-active" : ""}`}
+      ref={register}
       data-device-id={device.id}
       data-device-index={index}
       style={animationMetadata}
     >
-      <div
-        ref={register}
-        aria-label={device.accessibleLabel}
-        className="g-item-wrap item-wrap device-tile"
-        data-device-visible={isVisible ? "true" : "false"}
-        data-device-interactive={isInteractive ? "true" : "false"}
-        data-render-mode={renderMode}
-        role="img"
-        tabIndex={isInteractive ? 0 : -1}
-        onBlur={handleBlur}
-        onFocus={() => onActiveChange(device.id)}
-        onMouseEnter={() => onActiveChange(device.id)}
-        onMouseLeave={() => onActiveChange(null)}
-      >
-        <div className="g-item-content item-content device-item-content">
-          {isVisible && (
-            <DeviceRenderer
-              isActive={isActive && isInteractive}
-              isVisible={isVisible}
-              modelType={device.modelType}
-              name={device.name}
-              onRenderModeChange={handleRenderModeChange}
-            />
-          )}
+      <div className="device-entry">
+        <div
+          aria-label={device.accessibleLabel}
+          className="g-item-wrap item-wrap device-tile"
+          data-device-visible={isVisible ? "true" : "false"}
+          data-device-interactive={isInteractive && ready ? "true" : "false"}
+          data-render-mode={isVisible ? renderMode : "lazy"}
+          role="img"
+          tabIndex={isInteractive ? 0 : -1}
+          onBlur={handleBlur}
+          onFocus={() => {
+            onActiveChange(device.id);
+            setRequested(true);
+          }}
+          onMouseEnter={() => onActiveChange(device.id)}
+          onMouseLeave={() => onActiveChange(null)}
+        >
+          <div className="g-item-content item-content device-item-content">
+            {isVisible && (
+              <div
+                className={`device-model-stage device-model-stage-${device.modelType}`}
+                aria-hidden="true"
+                data-model-ready={ready}
+                data-device-fallback={renderMode === "fallback" || undefined}
+              >
+                <Image
+                  className="device-poster"
+                  src={deviceAssets[device.modelType].poster}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  fetchPriority="high"
+                  draggable={false}
+                />
+                {loadModel && interactionElement && (
+                  <div className="device-live">
+                    <SceneErrorBoundary onError={() => handleRenderModeChange("fallback")}>
+                      <Suspense fallback={null}>
+                        <DeviceRenderer
+                          isActive={isActive && isInteractive && ready}
+                          modelType={device.modelType}
+                          interactionElement={interactionElement}
+                          onRenderModeChange={handleRenderModeChange}
+                        />
+                      </Suspense>
+                    </SceneErrorBoundary>
+                  </div>
+                )}
+                <div
+                  ref={setInteractionElement}
+                  className={`device-model-hit-area device-model-hit-area-${device.modelType}`}
+                  onPointerDown={() => setRequested(true)}
+                />
+              </div>
+            )}
+          </div>
         </div>
+        <p className="device-tile-label" aria-hidden="true">{device.name}</p>
       </div>
-      <p className="device-tile-label" aria-hidden="true">{device.name}</p>
     </div>
   );
 });
 
 interface DeviceGridProps {
-  isInteractive?: boolean;
-  isEnabled?: boolean;
+  isInteractive: boolean;
+  isEnabled: boolean;
+  isExiting: boolean;
+  onModelReady: (ready: boolean) => void;
 }
 
-export default function DeviceGrid({ isInteractive = false, isEnabled = true }: DeviceGridProps) {
+export default function DeviceGrid({ isInteractive, isEnabled, isExiting, onModelReady }: DeviceGridProps) {
   const tileRefs = useRef(new Map<string, HTMLDivElement>());
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [visibleIds, setVisibleIds] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(devices.map((device) => [device.id, false])),
-  );
-  const [renderModes, setRenderModes] = useState<Record<string, RenderMode>>(() =>
-    Object.fromEntries(devices.map((device) => [device.id, "fallback"])),
-  );
+  const [visibleIds, setVisibleIds] = useState<Record<string, boolean>>({});
+  const [phase, setPhase] = useState<LoadPhase>("idle");
 
   const registerTile = useCallback((id: string, node: HTMLDivElement | null) => {
     if (node) tileRefs.current.set(id, node);
@@ -123,6 +206,8 @@ export default function DeviceGrid({ isInteractive = false, isEnabled = true }: 
       return;
     }
 
+    // Observe the stationary grid cells so previews can load before the
+    // entry animation brings their contents into the viewport.
     const observer = new IntersectionObserver(
       (entries) => {
         setVisibleIds((current) => {
@@ -141,12 +226,46 @@ export default function DeviceGrid({ isInteractive = false, isEnabled = true }: 
     return () => observer.disconnect();
   }, []);
 
-  const updateRenderMode = useCallback((id: string, mode: RenderMode) => {
-    setRenderModes((current) => {
-      if (current[id] === mode) return current;
-      return { ...current, [id]: mode };
-    });
-  }, []);
+  const firstVisible = devices.find((device) => visibleIds[device.id]);
+  useEffect(() => {
+    if (!isEnabled) {
+      setPhase("idle");
+      setActiveId(null);
+      return;
+    }
+    if (isExiting || !firstVisible) return;
+    if (phase === "idle") {
+      // Give the browser a chance to start the small posters before WebGL setup.
+      const frame = requestAnimationFrame(() => {
+        if (!supportsWebGL()) {
+          setPhase("fallback");
+          return;
+        }
+        // Match Three's fetch credentials so the loader consumes these requests.
+        const options = { as: "fetch", crossOrigin: "anonymous" } as const;
+        preload(deviceAssets[firstVisible.modelType].model, options);
+        preload(`${basisPath}basis_transcoder.js`, options);
+        preload(`${basisPath}basis_transcoder.wasm`, options);
+        setPhase(firstVisible === devices[0] ? "first" : "all");
+      });
+      return () => cancelAnimationFrame(frame);
+    } else if (phase === "first" && firstVisible !== devices[0]) {
+      setPhase("all");
+    }
+  }, [firstVisible, isEnabled, isExiting, phase]);
+
+  // A stalled download must not block the rest of the visible grid indefinitely.
+  useEffect(() => {
+    if (phase !== "first" || isExiting) return;
+    const timer = window.setTimeout(() => setPhase("all"), FIRST_MODEL_TIMEOUT);
+    return () => window.clearTimeout(timer);
+  }, [phase, isExiting]);
+
+  const handleModelSettled = useCallback((ready: boolean) => {
+    if (isExiting) return;
+    if (ready) onModelReady(true);
+    setPhase("all");
+  }, [isExiting, onModelReady]);
 
   return (
     <div className="g-grid-wrap device-grid-wrap">
@@ -160,10 +279,10 @@ export default function DeviceGrid({ isInteractive = false, isEnabled = true }: 
             isVisible={isEnabled && (visibleIds[device.id] ?? false)}
             index={index}
             registerTile={registerTile}
-            renderMode={renderModes[device.id] ?? "fallback"}
+            phase={phase}
             totalCount={devices.length}
             onActiveChange={setActiveId}
-            onRenderModeChange={updateRenderMode}
+            onModelSettled={handleModelSettled}
           />
         ))}
       </div>
