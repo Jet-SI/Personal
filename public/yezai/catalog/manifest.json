@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "data_version": "catalog-3-20261209-19433",
+  "built_at": "2026-12-09T09:42:33Z",
+  "sqlite_bytes": 13651968,
+  "sqlite_sha256": "11d5b21daccdd6a76d45ee75364963ec0b3a9758513fb03321804dde0cc256a1",
+  "gzip_bytes": 3045499,
+  "gzip_sha256": "6ac7f1abcbc76c8a310e9f6e09e76c2fa501316ac254075bb242c25d2df876b2",
+  "download_filename": "concerts_catalog.sqlite.gz",
+  "cleansing_stats": {
+    "filtered_non_live": 139,
+    "deduped_shadows": 4282,
+    "inferred_cities": 3160,
+    "noise_removed": 128,
+    "cities_repaired": 720,
+    "venues_canonicalized": 520,
+    "artists_canonicalized": 348,
+    "solo_same_day_merged": 319
+  },
+  "sources_added": {
+    "wiki_new_performances": 14041,
+    "showstart_new_performances": 1475,
+    "maoyan_new_performances": 449
+  },
+  "counts": {
+    "projects": 12882,
+    "performances": 19433,
+    "poster_covered_projects": 7339,
+    "poster_covered_performances": 11696,
+    "overall_poster_rate": 0.6019,
+    "s_tier_performances": 4011,
+    "s_tier_poster_performances": 3462,
+    "s_tier_poster_rate": 0.8631
+  }
+}
