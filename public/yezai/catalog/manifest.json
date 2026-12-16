@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "data_version": "catalog-3-20261216-57904",
-  "built_at": "2026-12-16T09:41:47Z",
-  "sqlite_bytes": 40665088,
-  "sqlite_sha256": "1a3d3aea83235836022113aa61e30003947c1d1b27d6d29e1d5f8e52939ca960",
-  "gzip_bytes": 9301731,
-  "gzip_sha256": "4d2c117cb97fd9ced55ad24da829a5aa53d7b5f905c1888361bda0d7a3567824",
+  "built_at": "2026-12-16T10:02:10Z",
+  "sqlite_bytes": 40824832,
+  "sqlite_sha256": "af3d44d45c489028aa02603a3fb82739572d347f4343f48fc48a2fd067d2f15a",
+  "gzip_bytes": 9310518,
+  "gzip_sha256": "b4dc9ca03c8a94154d7ba7158dc10812a17c85c7cb30c24a3fe13fc952756daa",
   "download_filename": "concerts_catalog.sqlite.gz",
   "cleansing_stats": {
     "filtered_non_live": 242,
@@ -24,7 +24,7 @@
     "cross_type_generic_dropped": 27,
     "nicknames_enriched": 14750,
     "generic_posters_stripped": 415,
-    "posters_propagated_within_tour": 136
+    "posters_propagated_within_tour": 134
   },
   "sources_added": {
     "wiki_new_performances": 53529,
@@ -34,11 +34,11 @@
   "counts": {
     "projects": 44682,
     "performances": 57904,
-    "poster_covered_projects": 29561,
-    "poster_covered_performances": 38434,
-    "overall_poster_rate": 0.6638,
+    "poster_covered_projects": 30765,
+    "poster_covered_performances": 39930,
+    "overall_poster_rate": 0.6896,
     "s_tier_performances": 5055,
-    "s_tier_poster_performances": 4296,
-    "s_tier_poster_rate": 0.8499
+    "s_tier_poster_performances": 4452,
+    "s_tier_poster_rate": 0.8807
   }
 }
