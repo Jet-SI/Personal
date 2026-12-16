@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "data_version": "catalog-3-20261216-57904",
-  "built_at": "2026-12-16T08:45:34Z",
-  "sqlite_bytes": 41889792,
-  "sqlite_sha256": "e5a035c7f3581f09a4ba63dae7bc21f031f67a3619ffb84d065947fe821f7e5a",
-  "gzip_bytes": 9364602,
-  "gzip_sha256": "786bae6db265062b80a7c1cf94e6b6687d7cadbf1c1f41c6f5a1575cbee6c0ea",
+  "built_at": "2026-12-16T08:52:12Z",
+  "sqlite_bytes": 40611840,
+  "sqlite_sha256": "8c05b5c35ebe515f47cb6c474d648fe856b0064e766eea9a285407d7f0f819ee",
+  "gzip_bytes": 9298965,
+  "gzip_sha256": "01fbc4dc28294c24481f194ca6abd97914d6a038242885bc809f0052b3648bfb",
   "download_filename": "concerts_catalog.sqlite.gz",
   "cleansing_stats": {
     "filtered_non_live": 242,
@@ -22,8 +22,9 @@
     "empty_artists_rescued": 38,
     "festivals_merged": 21,
     "cross_type_generic_dropped": 27,
-    "nicknames_enriched": 14751,
-    "posters_propagated_within_tour": 133
+    "nicknames_enriched": 14750,
+    "generic_posters_stripped": 415,
+    "posters_propagated_within_tour": 136
   },
   "sources_added": {
     "wiki_new_performances": 53529,
@@ -31,13 +32,13 @@
     "maoyan_new_performances": 628
   },
   "counts": {
-    "projects": 44684,
+    "projects": 44682,
     "performances": 57904,
-    "poster_covered_projects": 40530,
-    "poster_covered_performances": 52910,
-    "overall_poster_rate": 0.9138,
+    "poster_covered_projects": 28900,
+    "poster_covered_performances": 37580,
+    "overall_poster_rate": 0.649,
     "s_tier_performances": 5055,
-    "s_tier_poster_performances": 4814,
-    "s_tier_poster_rate": 0.9523
+    "s_tier_poster_performances": 4287,
+    "s_tier_poster_rate": 0.8481
   }
 }
