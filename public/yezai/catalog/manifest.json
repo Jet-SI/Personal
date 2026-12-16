@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "data_version": "catalog-3-20261216-57473",
-  "built_at": "2026-12-16T10:26:33Z",
-  "sqlite_bytes": 41050112,
-  "sqlite_sha256": "a9039864f9c49a68bdecbbb86e9f8df63a5facf79f75c1b75d65122bb1af50d5",
-  "gzip_bytes": 9269929,
-  "gzip_sha256": "71a5b27b62d0b952960af3f99ba311af7fb3a0f9d133ffb7c758379ffb01d154",
+  "data_version": "catalog-3-20261216-57468",
+  "built_at": "2026-12-16T10:36:29Z",
+  "sqlite_bytes": 41070592,
+  "sqlite_sha256": "183fc4397eedd79dba31427881e79d70793319dbb3343411eedac9e49f779de3",
+  "gzip_bytes": 9267896,
+  "gzip_sha256": "8f3f2a109dcdef240e13e9dcafa18dad49b69d4d4af134c801605dff548d2b66",
   "download_filename": "concerts_catalog.sqlite.gz",
   "cleansing_stats": {
     "filtered_non_live": 242,
@@ -13,16 +13,16 @@
     "inferred_cities": 3559,
     "misattributed_repaired": 449,
     "misattributed_dropped": 549,
-    "noise_removed": 1345,
-    "cities_repaired": 16641,
-    "venues_canonicalized": 640,
-    "artists_canonicalized": 1725,
+    "noise_removed": 1347,
+    "cities_repaired": 17221,
+    "venues_canonicalized": 695,
+    "artists_canonicalized": 1879,
     "event_types_fixed": 51,
-    "solo_same_day_merged": 3916,
+    "solo_same_day_merged": 3921,
     "empty_artists_rescued": 38,
     "festivals_merged": 21,
     "cross_type_generic_dropped": 25,
-    "nicknames_enriched": 14574,
+    "nicknames_enriched": 14584,
     "generic_posters_stripped": 415,
     "posters_propagated_within_tour": 161
   },
@@ -32,13 +32,13 @@
     "maoyan_new_performances": 628
   },
   "counts": {
-    "projects": 44342,
-    "performances": 57473,
-    "poster_covered_projects": 35087,
-    "poster_covered_performances": 45053,
-    "overall_poster_rate": 0.7839,
+    "projects": 44337,
+    "performances": 57468,
+    "poster_covered_projects": 35223,
+    "poster_covered_performances": 45220,
+    "overall_poster_rate": 0.7869,
     "s_tier_performances": 5050,
-    "s_tier_poster_performances": 4516,
-    "s_tier_poster_rate": 0.8943
+    "s_tier_poster_performances": 4581,
+    "s_tier_poster_rate": 0.9071
   }
 }
